@@ -22,6 +22,7 @@ function KioskView({ members, visitors, events, attendance, setAttendance, setMe
   const [showVisitorForm, setShowVisitorForm] = useState(false);
   const [camState, setCamState] = useState("idle");
   const [camError, setCamError] = useState(null);
+  const [cameraFacingMode, setCameraFacingMode] = useState("user");
   const [isFullscreen, setIsFullscreen] = useState(false);
   // iPad 10th gen landscape is 1024px wide; treat it as "narrow" for a better fit.
   const [isNarrow, setIsNarrow] = useState(() => (typeof window !== "undefined" ? window.innerWidth <= 1100 : false));
@@ -362,10 +363,16 @@ function KioskView({ members, visitors, events, attendance, setAttendance, setMe
     showNotif?.(`${activeEv.name} marked as completed`);
   };
 
-  const startCamera = useCallback(async () => {
+  const startCamera = useCallback(async (facingMode = cameraFacingMode) => {
     setCamError(null);
     setCamState("loading");
     try {
+      if (scannerRef.current) {
+        try { await scannerRef.current.stop(); } catch {}
+        try { scannerRef.current.clear(); } catch {}
+        scannerRef.current = null;
+      }
+
       // iOS Safari requires a secure context (HTTPS) for camera access.
       const isSecure = window.isSecureContext || window.location.hostname === "localhost";
       if (!isSecure) {
@@ -387,7 +394,7 @@ function KioskView({ members, visitors, events, attendance, setAttendance, setMe
 
       // Preflight permission prompt for better iOS reliability, then immediately stop tracks.
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
         try { stream.getTracks().forEach((t) => t.stop()); } catch {}
       } catch (e) {
         setCamState("error");
@@ -405,10 +412,9 @@ function KioskView({ members, visitors, events, attendance, setAttendance, setMe
 
       if (!libRef.current) libRef.current = new Promise((res, rej) => { if (window.Html5Qrcode) { res(); return; } const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"; s.onload = res; s.onerror = () => { libRef.current = null; rej(); }; document.head.appendChild(s); });
       await libRef.current; await new Promise(r => setTimeout(r, 100));
-      if (scannerRef.current) { try { await scannerRef.current.stop(); } catch {} scannerRef.current = null; }
       const sc = new window.Html5Qrcode("kiosk-qr-div", { verbose: false }); scannerRef.current = sc;
-      try { await sc.start({ facingMode: { exact: "environment" } }, { fps: 12, qrbox: { width: 260, height: 260 } }, processScan, () => {}); }
-      catch { await sc.start({ facingMode: "environment" }, { fps: 12, qrbox: { width: 260, height: 260 } }, processScan, () => {}); }
+      try { await sc.start({ facingMode: { exact: facingMode } }, { fps: 12, qrbox: { width: 260, height: 260 } }, processScan, () => {}); }
+      catch { await sc.start({ facingMode }, { fps: 12, qrbox: { width: 260, height: 260 } }, processScan, () => {}); }
       setCamState("running");
     } catch (e) {
       setCamState("error");
@@ -417,7 +423,13 @@ function KioskView({ members, visitors, events, attendance, setAttendance, setMe
       setCamError(msg);
       showNotif?.(msg, "error");
     }
-  }, [processScan, showNotif]);
+  }, [cameraFacingMode, processScan, showNotif]);
+
+  const switchCamera = useCallback(() => {
+    const nextFacingMode = cameraFacingMode === "user" ? "environment" : "user";
+    setCameraFacingMode(nextFacingMode);
+    startCamera(nextFacingMode);
+  }, [cameraFacingMode, startCamera]);
 
   const stopCamera = useCallback(async () => {
     if (scannerRef.current) { try { await scannerRef.current.stop(); } catch {} try { scannerRef.current.clear(); } catch {} scannerRef.current = null; }
@@ -660,7 +672,8 @@ function KioskView({ members, visitors, events, attendance, setAttendance, setMe
 
           {/* Camera controls */}
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center", paddingBottom: 12 }}>
-            {camState === "idle" && <button onClick={startCamera} style={{ background: `${theme.accent2}15`, color: theme.accent2, border: `1px solid ${theme.accent2}30`, borderRadius: 12, padding: "11px 22px", fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 8 }}><Icon name="camera" size={16} />📷 Camera Scanner</button>}
+            {camState === "idle" && <button onClick={() => startCamera()} style={{ background: `${theme.accent2}15`, color: theme.accent2, border: `1px solid ${theme.accent2}30`, borderRadius: 12, padding: "11px 22px", fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 8 }}><Icon name="camera" size={16} />📷 Camera Scanner</button>}
+            {camState === "running" && <button type="button" onClick={switchCamera} aria-label="Switch Camera" style={{ background: `${theme.accent2}15`, color: theme.accent2, border: `1px solid ${theme.accent2}30`, borderRadius: 12, padding: "11px 20px", fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 8 }}>Switch Camera</button>}
             {camState !== "idle" && <button onClick={stopCamera} style={{ background: `${theme.danger}15`, color: theme.danger, border: `1px solid ${theme.danger}25`, borderRadius: 12, padding: "11px 20px", fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 8 }}><Icon name="close" size={16} />Stop Camera</button>}
             {activeEv?.status === "Active" && <button onClick={openCompletionPin} style={{ background: `${theme.success}18`, color: theme.success, border: `1px solid ${theme.success}35`, borderRadius: 12, padding: "11px 20px", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 8 }}><Icon name="check" size={16} />Complete Attendance</button>}
           </div>
