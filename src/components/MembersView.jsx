@@ -564,7 +564,7 @@ function MembersView({ members, setMembers, events, theme, showNotif, currentUse
           >
             <Icon name="close" size={15} /> Clear
           </button>
-          <div style={{ background: theme.surface2, color: theme.textMuted, padding: "9px 14px", borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${theme.border}` }}>
+          <div style={{ background: `${theme.accent}18`, color: theme.accent, padding: "9px 14px", borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${theme.accent}40` }}>
             {visible.length} member{visible.length !== 1 ? "s" : ""}
           </div>
         </div>

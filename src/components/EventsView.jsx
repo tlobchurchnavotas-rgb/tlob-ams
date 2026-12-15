@@ -245,7 +245,7 @@ function EventsView({ events, setEvents, attendance, setAttendance, members, vis
   const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   const renderEventCard = (ev, idx) => (
-    <div key={ev.id} className="card" style={{ background: theme.surface, border: `1px solid ${ev.status === "Active" ? theme.success + "50" : theme.border}`, borderRadius: 13, padding: 18, animationDelay: `${idx * .07}s` }}>
+    <div key={ev.id} className="card" style={{ background: theme.surface, border: `1px solid ${ev.status === "Active" ? theme.success + "50" : theme.border}`, borderTop: `8px solid ${ev.status === "Active" ? theme.success : theme.accent}`, borderRadius: 13, padding: 18, animationDelay: `${idx * .07}s` }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
         <div style={{ width: 40, height: 40, borderRadius: 9, background: `${theme.accent}18`, display: "flex", alignItems: "center", justifyContent: "center", color: theme.accent }}>
           <Icon name="events" size={20} />
@@ -273,29 +273,41 @@ function EventsView({ events, setEvents, attendance, setAttendance, members, vis
           )}
         </div>
       </div>
-      <div style={{ fontWeight: 600, fontSize: 14 }}>{ev.name}</div>
+      <div style={{ fontWeight: 700, fontSize: 16, letterSpacing: "-.01em" }}>{ev.name}</div>
       <div style={{ fontSize: 12, color: theme.textMuted, marginTop: 3 }}>{ev.type}</div>
-      <div style={{ fontSize: 12, color: theme.textMuted, marginTop: 5 }}>{ev.date} • {ev.time}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 10, padding: "8px 10px", background: theme.surface2, border: `1px solid ${theme.border}`, borderRadius: 9, color: theme.textMuted, fontSize: 12 }}>
+        <Icon name="events" size={14} />
+        <span>{ev.date}{ev.time ? ` • ${ev.time}` : ""}</span>
+      </div>
       {ev.status === "Completed" && (() => {
         const recs = getAttendanceRecords(ev.id);
         const leaders = recs.filter(r => r.kind === "member" && r.attendanceGroup === "Church Leader").length;
         const attendees = recs.filter(r => r.kind === "member" && r.attendanceGroup !== "Church Leader").length;
         const visitors = recs.filter(r => r.kind === "visitor").length;
         return (
-          <div style={{ marginTop: 6 }}>
-            <div style={{ fontSize: 12, color: theme.success, fontWeight: 600, display: "flex", alignItems: "center", gap: 5 }}>
-              <Icon name="check" size={14} /> {recs.length} Total Attendance
+          <div style={{ marginTop: 12, padding: 10, background: theme.surface2, border: `1px solid ${theme.border}`, borderRadius: 10 }}>
+            <div style={{ fontSize: 15, color: theme.text, fontWeight: 700, display: "flex", alignItems: "center", gap: 7 }}>
+              <Icon name="check" size={17} /> {recs.length} total attendance
             </div>
-            <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 5, fontSize: 10 }}>
-              <span style={{ color: theme.accent, background: `${theme.accent}12`, borderRadius: 999, padding: "3px 7px", fontWeight: 700 }}>Leaders: {leaders}</span>
-              <span style={{ color: theme.success, background: `${theme.success}12`, borderRadius: 999, padding: "3px 7px", fontWeight: 700 }}>Attendees: {attendees}</span>
-              <span style={{ color: theme.accent2, background: `${theme.accent2}12`, borderRadius: 999, padding: "3px 7px", fontWeight: 700 }}>Visitors: {visitors}</span>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 7, marginTop: 9 }}>
+              <div style={{ background: `${theme.accent}12`, borderRadius: 8, padding: "7px 5px", textAlign: "center" }}>
+                <div style={{ color: theme.textMuted, fontSize: 10 }}>Leaders</div>
+                <div style={{ color: theme.accent, fontSize: 14, fontWeight: 700, marginTop: 2 }}>{leaders}</div>
+              </div>
+              <div style={{ background: `${theme.success}12`, borderRadius: 8, padding: "7px 5px", textAlign: "center" }}>
+                <div style={{ color: theme.textMuted, fontSize: 10 }}>Attendees</div>
+                <div style={{ color: theme.success, fontSize: 14, fontWeight: 700, marginTop: 2 }}>{attendees}</div>
+              </div>
+              <div style={{ background: `${theme.accent2}12`, borderRadius: 8, padding: "7px 5px", textAlign: "center" }}>
+                <div style={{ color: theme.textMuted, fontSize: 10 }}>Visitors</div>
+                <div style={{ color: theme.accent2, fontSize: 14, fontWeight: 700, marginTop: 2 }}>{visitors}</div>
+              </div>
             </div>
           </div>
         );
       })()}
       {canManageChurchData(currentUser.role) && (
-        <div style={{ display: "flex", gap: 7, marginTop: 14 }}>
+        <div style={{ display: "flex", gap: 7, marginTop: 16, paddingTop: 12, borderTop: `1px solid ${theme.border}` }}>
           {ev.status === "Upcoming" && <button className="btn" onClick={() => handleActivate(ev.id)} style={{ flex: 1, background: `${theme.success}15`, color: theme.success, padding: "6px", borderRadius: 7, fontSize: 12, fontWeight: 500 }}>Activate</button>}
           {ev.status === "Active" && <button className="btn" onClick={() => handleComplete(ev.id)} style={{ flex: 1, background: `${theme.accent2}15`, color: theme.accent2, padding: "6px", borderRadius: 7, fontSize: 12, fontWeight: 500 }}>Complete</button>}
           {ev.status === "Completed" && <button className="btn" onClick={() => openAttendanceModal(ev)} style={{ flex: 1, background: `${theme.accent}15`, color: theme.accent, padding: "6px", borderRadius: 7, fontSize: 12, fontWeight: 500 }}>View Attendance</button>}

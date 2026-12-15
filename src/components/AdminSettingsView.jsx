@@ -835,7 +835,9 @@ export default function AdminSettingsView({ theme, darkMode, setDarkMode, showNo
       </div>
 
       <div className="card" style={{ gridArea: "public", background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 14, padding: 18 }}>
-        <div style={{ fontSize: 14, fontWeight: 800, letterSpacing: "-.01em" }}>Public self-registration</div>
+        <div style={{ fontSize: 14, fontWeight: 800, letterSpacing: "-.01em" }}>Other System Information</div>
+        <div style={{ borderTop: `1px solid ${theme.border}`, margin: "14px 0" }} />
+        <div style={{ fontSize: 13, fontWeight: 700 }}>Public self-registration</div>
         <div style={{ fontSize: 12, color: theme.textMuted, marginTop: 4, marginBottom: 14 }}>
           Guests can log as visitors and check in from their phone. After enough unique event visits, kiosk can convert them to members automatically. You can still convert anyone manually from Visitors.
         </div>
@@ -926,6 +928,13 @@ export default function AdminSettingsView({ theme, darkMode, setDarkMode, showNo
             )}
           </div>
         )}
+        <div style={{ borderTop: `1px solid ${theme.border}`, margin: "16px 0" }} />
+        <div style={{ padding: "9px 11px", borderRadius: 9, background: `${theme.accent}12`, border: `1px solid ${theme.accent}30`, fontSize: 12, lineHeight: 1.5 }}>
+          <div style={{ fontWeight: 700, color: theme.accent, marginBottom: 2 }}>Automatic member status</div>
+          <div style={{ color: theme.textMuted }}>
+            Active members are automatically marked Inactive after 2 months without attendance. If no attendance is recorded, the joined date or account creation date is used.
+          </div>
+        </div>
       </div>
 
       <div className="card" style={{ gridArea: "application", background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 14, padding: 18 }}>

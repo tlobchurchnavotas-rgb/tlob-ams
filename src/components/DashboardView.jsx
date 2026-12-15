@@ -448,9 +448,13 @@ function DashboardView({ members, events, attendance, emailStatusRows = [], them
       {/* Charts row — REAL DATA */}
       <div className="dashboard-chart-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
         <div className="card" style={{ minWidth: 0, background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 13, padding: 18 }}>
-          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 2 }}>Attendance per Event</div>
-          <div style={{ fontSize: 11, color: theme.textMuted, marginBottom: 12 }}>Actual check-in counts</div>
-          <RealBar data={eventChartData} color={theme.accent} colors={barPalette} />
+          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 3 }}>Member Status</div>
+          <div style={{ fontSize: 11, color: theme.textMuted, marginBottom: 10 }}>Active vs Inactive</div>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}><DonutChart filled={active} total={total} color={theme.success} inactiveColor={theme.danger} /></div>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: theme.textMuted }}><div style={{ width: 7, height: 7, borderRadius: "50%", background: theme.success }} />Active: {active}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: theme.textMuted }}><div style={{ width: 7, height: 7, borderRadius: "50%", background: theme.danger }} />Inactive: {total - active}</div>
+          </div>
         </div>
         <div className="card" style={{ minWidth: 0, background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 13, padding: 18 }}>
           <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 2 }}>Members per Ministry</div>
@@ -463,13 +467,9 @@ function DashboardView({ members, events, attendance, emailStatusRows = [], them
           <RealBar data={ageGroupData} color={theme.warning} colors={barPalette} />
         </div>
         <div className="card" style={{ minWidth: 0, background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 13, padding: 18 }}>
-          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 3 }}>Member Status</div>
-          <div style={{ fontSize: 11, color: theme.textMuted, marginBottom: 10 }}>Active vs Inactive</div>
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}><DonutChart filled={active} total={total} color={theme.success} inactiveColor={theme.danger} /></div>
-          <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: theme.textMuted }}><div style={{ width: 7, height: 7, borderRadius: "50%", background: theme.success }} />Active: {active}</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: theme.textMuted }}><div style={{ width: 7, height: 7, borderRadius: "50%", background: theme.danger }} />Inactive: {total - active}</div>
-          </div>
+          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 2 }}>Attendance per Event</div>
+          <div style={{ fontSize: 11, color: theme.textMuted, marginBottom: 12 }}>Actual check-in counts</div>
+          <RealBar data={eventChartData} color={theme.accent} colors={barPalette} />
         </div>
       </div>
 

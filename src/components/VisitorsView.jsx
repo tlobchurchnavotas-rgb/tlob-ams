@@ -8,7 +8,15 @@ import { convertVisitorToMember } from "../utils/convertVisitor.js";
 // ─── VISITORS VIEW ────────────────────────────────────────────────────────────
 function VisitorsView({ visitors, setVisitors, members, setMembers, attendance, setAttendance, events, theme, showNotif, currentUser }) {
   const [showModal, setShowModal] = useState(false);
+  const [search, setSearch] = useState("");
   const [form, setForm] = useState({ name: "", contact: "", email: "", eventId: "", date: new Date().toISOString().split("T")[0], invitedBy: "", notes: "" });
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredVisitors = visitors.filter(v => {
+    const event = events.find(e => e.id === v.eventId);
+    const inviter = members.find(m => m.id === v.invitedBy);
+    return [v.id, v.name, v.contact, v.email, event?.name, v.date, inviter?.name]
+      .some(value => String(value || "").toLowerCase().includes(normalizedSearch));
+  });
 
   const handleAdd = async () => {
     if (!form.name.trim()) return;
@@ -59,11 +67,28 @@ function VisitorsView({ visitors, setVisitors, members, setMembers, attendance, 
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ fontSize: 13, color: theme.textMuted }}>{visitors.length} total visitors logged</div>
-        <button className="btn" onClick={() => setShowModal(true)} style={{ background: theme.accent, color: "white", padding: "9px 18px", borderRadius: 9, fontSize: 13, display: "flex", alignItems: "center", gap: 7 }}>
-          <Icon name="add" size={15} /> Log Visitor
-        </button>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
+          <div style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: theme.textMuted, pointerEvents: "none" }}>
+            <Icon name="search" size={15} />
+          </div>
+          <input
+            type="text"
+            aria-label="Search visitors"
+            placeholder="Search visitors by name, ID, contact, email, event..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            style={{ paddingLeft: 34 }}
+          />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ background: `${theme.accent}18`, color: theme.accent, padding: "9px 14px", borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${theme.accent}40`, whiteSpace: "nowrap" }}>
+            {visitors.length} total visitors logged
+          </div>
+          <button className="btn" onClick={() => setShowModal(true)} style={{ background: theme.accent, color: "white", padding: "9px 18px", borderRadius: 9, fontSize: 13, display: "flex", alignItems: "center", gap: 7 }}>
+            <Icon name="add" size={15} /> Log Visitor
+          </button>
+        </div>
       </div>
 
       <div className="card table-scroll" style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 13, overflow: "hidden" }}>
@@ -71,7 +96,8 @@ function VisitorsView({ visitors, setVisitors, members, setMembers, attendance, 
           <thead><tr><th>ID</th><th>Name</th><th>Contact</th><th>Email</th><th>Event</th><th>Date</th><th>Invited By</th><th>Actions</th></tr></thead>
           <tbody>
             {visitors.length === 0 && <tr><td colSpan={8} style={{ textAlign: "center", padding: 36, color: theme.textMuted }}>No visitors logged yet</td></tr>}
-            {visitors.map(v => {
+            {visitors.length > 0 && filteredVisitors.length === 0 && <tr><td colSpan={8} style={{ textAlign: "center", padding: 36, color: theme.textMuted }}>No visitors match your search</td></tr>}
+            {filteredVisitors.map(v => {
               const ev = events.find(e => e.id === v.eventId);
               const inviter = members.find(m => m.id === v.invitedBy);
               return (
